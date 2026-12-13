@@ -80,7 +80,17 @@ describe('HomePage', () => {
      */
 
     it('usa spies para observar sus colaboraciones internas', () => {
-      
+      const edad = 20;
+      const anyoNacimiento = new Date().getFullYear() -edad;
+
+      const calcularEdadSpy = vi.spyOn(component, 'calcularEdad');
+      const mayorDeEdadSpy = vi.spyOn(component, 'mayorDeEdad');
+
+      const resultado = component.esMayorDeEdadPorAño(anyoNacimiento);
+
+      expect(resultado).toBe(true);
+      expect(calcularEdadSpy).toHaveBeenCalledWith(anyoNacimiento);
+      expect(mayorDeEdadSpy).toHaveBeenCalledWith(20);
     });
   });
 });
@@ -99,6 +109,23 @@ describe('HomePage con un mock de EdadService', () => {
     // El mock reemplaza al servicio real para que el test controle sus respuestas.
     // vi.fn() crea funciones falsas que tambien permiten verificar sus llamadas.
     // Los valores que pongamos en el mockReturnValue, serán los valores devueltos por el método simulado (siempre devolverá esos valores)
-    
+    const edadServiceMock ={
+      calcularEdad: vi.fn().mockReturnValue(42),
+      esMayorDeEdad: vi.fn().mockReturnValue(true),
+    };
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: EdadService, useValue: edadServiceMock}],
+    });
+
+    const fixture = TestBed.createComponent(HomePage);
+    const component = fixture.componentInstance;
+
+    const resultado = component.esMayorDeEdadPorAño(2000);
+
+    expect(resultado).toBe(true);
+    expect(edadServiceMock.calcularEdad).toHaveBeenCalledWith(2000);
+    expect(edadServiceMock.esMayorDeEdad).toHaveBeenCalledWith(42);
+
   });
 });
